@@ -3,6 +3,29 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-29
+
+### Summary
+Assistant messages remember which personality wrote them.
+
+### Added
+- **Changeset `conversation-002-message-personality`:** `conversation.message.personality` (TEXT, NOT NULL, default 'neutral'). Existing rows become 'neutral'. The allowed ids are validated by the business layer, not by a CHECK constraint, so adding a personality needs no migration.
+
+### Changed
+N/A
+
+### Fixed
+N/A
+
+### Deprecated
+N/A
+
+### Removed
+N/A
+
+### Security
+N/A
+
 ## [1.0.0] - 2026-11-29
 
 ### Summary

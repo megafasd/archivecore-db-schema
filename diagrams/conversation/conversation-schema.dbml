@@ -21,6 +21,7 @@ Table conversation.message {
   prompt_tokens integer [not null, default: 0]
   completion_tokens integer [not null, default: 0]
   attachments jsonb [not null, default: '[]', note: 'files sent with a user message']
+  personality text [not null, default: 'neutral', note: 'assistant answers: the personality that wrote it (neutral, vision, edith, friday, ultron)']
   created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
 
   indexes {
