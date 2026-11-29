@@ -1,0 +1,19 @@
+FROM liquibase/liquibase:4.29
+
+# Install the PostgreSQL JDBC driver into Liquibase's lib directory.
+# The base image does not ship any JDBC drivers.
+ARG POSTGRES_JDBC_VERSION=42.7.4
+ADD https://repo1.maven.org/maven2/org/postgresql/postgresql/${POSTGRES_JDBC_VERSION}/postgresql-${POSTGRES_JDBC_VERSION}.jar /liquibase/lib/postgresql.jar
+
+WORKDIR /liquibase
+
+# The changelogs are baked into the image: no bind mount, so it works on any OS.
+COPY migrations /liquibase/migrations
+
+# Paths resolve against LIQUIBASE_SEARCH_PATH. The changelog is set by env, not in CMD,
+# so any command works: `docker compose run --rm liquibase status --verbose`.
+# Connection settings come from the environment: LIQUIBASE_COMMAND_URL,
+# LIQUIBASE_COMMAND_USERNAME, LIQUIBASE_COMMAND_PASSWORD.
+ENV LIQUIBASE_SEARCH_PATH=/liquibase/migrations \
+    LIQUIBASE_COMMAND_CHANGELOG_FILE=changelog-root.json
+CMD ["update"]

@@ -1,0 +1,46 @@
+// Knowledge domain (schema "knowledge"): uploaded files and their searchable chunks.
+// Logical model; the DDL in migrations/domains/knowledge is authoritative.
+
+Project rag_knowledge {
+  database_type: 'PostgreSQL'
+  Note: 'Documents, chunks, 1024-dim embeddings (pgvector) and full-text vectors for hybrid search.'
+}
+
+Table knowledge.document {
+  id uuid [pk]
+  filename text [not null]
+  mime text [not null]
+  modality text [not null, note: 'text | audio | video']
+  scope text [not null, note: 'library | conversation']
+  conversation_id uuid [note: 'conversation.conversation id; no FK across domains; set iff scope = conversation']
+  status text [not null, default: 'queued', note: 'queued | extracting | transcribing | captioning | analyzing | embedding | ready | failed']
+  error text [not null, default: '']
+  duration_ms bigint
+  size_bytes bigint [not null, default: 0]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  note text [not null, default: '', note: 'what the user knows about the file; shown to the chat model']
+
+  indexes {
+    conversation_id [name: 'idx_document_conversation_id']
+  }
+}
+
+Table knowledge.chunk {
+  id uuid [pk, default: `gen_random_uuid()`]
+  document_id uuid [not null, ref: > knowledge.document.id]
+  chunk_index integer [not null]
+  content text [not null]
+  token_count integer [not null]
+  start_ms bigint [note: 'null for text documents']
+  end_ms bigint
+  frame_path text [note: 'video keyframe, relative to the business layer storage root']
+  edited boolean [not null, default: false, note: 'the user corrected this text']
+  embedding "vector(1024)" [not null]
+  tsv tsvector [note: "GENERATED ALWAYS AS (to_tsvector('english', content)) STORED"]
+
+  indexes {
+    (document_id, chunk_index) [unique, name: 'uq_chunk_document_id_chunk_index']
+    embedding [name: 'idx_chunk_embedding_hnsw', note: 'HNSW, vector_cosine_ops']
+    tsv [name: 'idx_chunk_tsv_gin', type: gin]
+  }
+}

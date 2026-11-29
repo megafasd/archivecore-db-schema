@@ -1,0 +1,42 @@
+# Standalone database for working on the schema.
+#   docker compose up -d postgres
+#   docker compose --profile tools run --rm liquibase                 # update
+#   docker compose --profile tools run --rm liquibase status --verbose
+#   docker compose --profile tools run --rm liquibase rollbackCount 1
+# Migrations are copied into the image: run `docker compose build liquibase` after editing ./migrations.
+# The full app stack (../infra) runs the same image as its one-off db-schema service.
+name: rag-db-schema
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag}
+      POSTGRES_DB: ${POSTGRES_DB:-rag}
+    ports:
+      # 5433: keeps clear of ../infra's Postgres on 5432.
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  liquibase:
+    build:
+      context: .
+      dockerfile: Dockerfile.liquibase
+    profiles: ['tools']
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-rag}?sslmode=disable
+      LIQUIBASE_COMMAND_USERNAME: ${POSTGRES_USER:-rag}
+      LIQUIBASE_COMMAND_PASSWORD: ${POSTGRES_PASSWORD:-rag}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

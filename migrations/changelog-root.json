@@ -1,0 +1,22 @@
+{
+    "databaseChangeLog": [
+        {
+            "include": {
+                "file": "domains/utility/001-setup-schemas-extensions.sql",
+                "relativeToChangelogFile": true
+            }
+        },
+        {
+            "include": {
+                "file": "domains/knowledge/001-knowledge-tables.sql",
+                "relativeToChangelogFile": true
+            }
+        },
+        {
+            "include": {
+                "file": "domains/conversation/001-conversation-tables.sql",
+                "relativeToChangelogFile": true
+            }
+        }
+    ]
+}

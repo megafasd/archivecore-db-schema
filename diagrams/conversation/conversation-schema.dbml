@@ -1,0 +1,29 @@
+// Conversation domain (schema "conversation"): chats and their messages.
+// Logical model; the DDL in migrations/domains/conversation is authoritative.
+
+Project rag_conversation {
+  database_type: 'PostgreSQL'
+  Note: 'Chats and their messages, with citations and attachments stored as opaque JSON.'
+}
+
+Table conversation.conversation {
+  id uuid [pk]
+  title text [not null]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table conversation.message {
+  id uuid [pk]
+  conversation_id uuid [not null, ref: > conversation.conversation.id]
+  role text [not null, note: 'user | assistant']
+  content text [not null]
+  citations jsonb [not null, default: '[]']
+  prompt_tokens integer [not null, default: 0]
+  completion_tokens integer [not null, default: 0]
+  attachments jsonb [not null, default: '[]', note: 'files sent with a user message']
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (conversation_id, created_at) [name: 'idx_message_conversation_created']
+  }
+}
