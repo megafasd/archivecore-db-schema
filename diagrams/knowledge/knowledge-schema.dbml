@@ -10,7 +10,7 @@ Table knowledge.document {
   id uuid [pk]
   filename text [not null]
   mime text [not null]
-  modality text [not null, note: 'text | audio | video']
+  modality text [not null, note: 'text | audio | video | image']
   scope text [not null, note: 'library | conversation']
   conversation_id uuid [note: 'conversation.conversation id; no FK across domains; set iff scope = conversation']
   status text [not null, default: 'queued', note: 'queued | extracting | transcribing | captioning | analyzing | embedding | ready | failed']
@@ -33,14 +33,30 @@ Table knowledge.chunk {
   token_count integer [not null]
   start_ms bigint [note: 'null for text documents']
   end_ms bigint
-  frame_path text [note: 'video keyframe, relative to the business layer storage root']
+  frame_path text [note: 'video keyframe or image, relative to the business layer storage root']
+  page integer [note: '1-based PDF page; null when not paged']
   edited boolean [not null, default: false, note: 'the user corrected this text']
   embedding "vector(1024)" [not null]
-  tsv tsvector [note: "GENERATED ALWAYS AS (to_tsvector('english', content)) STORED"]
+  tsv tsvector [note: "GENERATED ALWAYS AS (to_tsvector('english', content) || to_tsvector('simple', content)) STORED"]
 
   indexes {
     (document_id, chunk_index) [unique, name: 'uq_chunk_document_id_chunk_index']
     embedding [name: 'idx_chunk_embedding_hnsw', note: 'HNSW, vector_cosine_ops']
     tsv [name: 'idx_chunk_tsv_gin', type: gin]
+  }
+}
+
+Table knowledge.chunk_override {
+  id uuid [pk, default: `gen_random_uuid()`]
+  chunk_id uuid [not null, ref: > knowledge.chunk.id, note: 'ON DELETE CASCADE']
+  conversation_id uuid [not null, note: 'conversation.conversation id; no FK across domains; removed on conversation.deleted']
+  before text [not null, note: 'wording in the chunk, as stored']
+  after text [not null, note: 'how this conversation reads it']
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: 'A correction that applies in one conversation only, at prompt time; the shared chunk is untouched.'
+
+  indexes {
+    (conversation_id, chunk_id) [name: 'idx_chunk_override_conversation_chunk']
   }
 }

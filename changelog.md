@@ -3,6 +3,31 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-11-29
+
+### Summary
+Image documents, PDF page numbers, per-conversation corrections of library chunks, and full-text search that also matches words as written.
+
+### Added
+- **Changeset `knowledge-002-image-modality`:** `document.modality` may be `'image'`.
+- **Changeset `knowledge-003-chunk-page`:** `chunk.page` (INTEGER, nullable): the 1-based PDF page of a chunk. Existing rows stay NULL until re-indexed.
+- **Changeset `knowledge-004-chunk-override`:** `knowledge.chunk_override`: a correction that one conversation reads into a chunk at prompt time, without changing the shared chunk. Cascades with the chunk; removed with its conversation on `conversation.deleted`.
+
+### Changed
+- **Changeset `knowledge-005-tsv-simple`:** `chunk.tsv` is now `to_tsvector('english', content) || to_tsvector('simple', content)`, so unstemmed words (names, codes, non-English transcripts) match too. The column and its GIN index are rebuilt.
+
+### Fixed
+N/A
+
+### Deprecated
+N/A
+
+### Removed
+N/A
+
+### Security
+N/A
+
 ## [1.1.0] - 2026-11-29
 
 ### Summary

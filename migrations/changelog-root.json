@@ -23,6 +23,30 @@
                 "file": "domains/conversation/002-message-personality.sql",
                 "relativeToChangelogFile": true
             }
+        },
+        {
+            "include": {
+                "file": "domains/knowledge/002-image-modality.sql",
+                "relativeToChangelogFile": true
+            }
+        },
+        {
+            "include": {
+                "file": "domains/knowledge/003-chunk-page.sql",
+                "relativeToChangelogFile": true
+            }
+        },
+        {
+            "include": {
+                "file": "domains/knowledge/004-chunk-override.sql",
+                "relativeToChangelogFile": true
+            }
+        },
+        {
+            "include": {
+                "file": "domains/knowledge/005-tsv-simple.sql",
+                "relativeToChangelogFile": true
+            }
         }
     ]
 }
