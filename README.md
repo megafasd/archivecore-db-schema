@@ -1,5 +1,7 @@
 # rag-db-schema
 
+Part of a six-repo project (business-layer, service-layer, frontend, infra, rag-db-schema, common-proto) cloned side by side in one folder; see [Get the code](https://github.com/megafasd/infra#2-get-the-code).
+
 The source of truth for the RAG chatbot's PostgreSQL database: every schema, table, index and extension, versioned and applied with **Liquibase**. It follows the reference project's `reference-db-schema`: the database has its own repo, and the services only read its schema.
 
 | Schema | Domain | Tables | Used by |
@@ -11,8 +13,8 @@ The `vector` extension lives in `public`. Liquibase keeps its own tables (`datab
 
 ## Who uses it
 
-- **[`../infra`](../infra):** its compose file builds `Dockerfile.liquibase` as the one-off `db-schema` service. It runs `update` before `service-layer` starts, on every `docker compose up`.
-- **[`../service-layer`](../service-layer):** never migrates. After a change here, it runs `npm run prisma:pull` (introspection) and `npm run prisma:generate`.
+- **[`../infra`](https://github.com/megafasd/infra):** its compose file builds `Dockerfile.liquibase` as the one-off `db-schema` service. It runs `update` before `service-layer` starts, on every `docker compose up`.
+- **[`../service-layer`](https://github.com/megafasd/service-layer):** never migrates. After a change here, it runs `npm run prisma:pull` (introspection) and `npm run prisma:generate`.
 
 ## Layout
 
