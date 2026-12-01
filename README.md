@@ -13,8 +13,8 @@ The `vector` extension lives in `public`. Liquibase keeps its own tables (`datab
 
 ## Who uses it
 
-- **[`../infra`](https://github.com/megafasd/archivecore-infra):** its compose file builds `Dockerfile.liquibase` as the one-off `db-schema` service. It runs `update` before `service-layer` starts, on every `docker compose up`.
-- **[`../service-layer`](https://github.com/megafasd/archivecore-sl-service):** never migrates. After a change here, it runs `npm run prisma:pull` (introspection) and `npm run prisma:generate`.
+- **[`../archivecore-infra`](https://github.com/megafasd/archivecore-infra):** its compose file builds `Dockerfile.liquibase` as the one-off `db-schema` service. It runs `update` before `service-layer` starts, on every `docker compose up`.
+- **[`../archivecore-sl-service`](https://github.com/megafasd/archivecore-sl-service):** never migrates. After a change here, it runs `npm run prisma:pull` (introspection) and `npm run prisma:generate`.
 
 ## Layout
 
@@ -45,7 +45,7 @@ liquibase.properties                            # changelog path for a host CLI;
    Every changeset needs `--rollback` statements. Qualify every object with its schema.
 3. **Register it.** Append an `include` for the file to `migrations/changelog-root.json`. Order matters: a file must come after anything it references.
 4. **Apply it locally** (see below), then check `status` and `history`.
-5. **Update the service layer.** In `../service-layer`, run `npm run prisma:pull && npm run prisma:generate`, and commit the pulled `schema.prisma`.
+5. **Update the service layer.** In `../archivecore-sl-service`, run `npm run prisma:pull && npm run prisma:generate`, and commit the pulled `schema.prisma`.
 
 ## Running Liquibase
 
@@ -62,7 +62,7 @@ docker compose --profile tools run --rm liquibase rollbackCount 1    # undo the 
 docker compose down -v                                               # discard the database
 ```
 
-Against the app stack's database, from `../infra`: `docker compose build db-schema && docker compose run --rm db-schema [command]`.
+Against the app stack's database, from `../archivecore-infra`: `docker compose build db-schema && docker compose run --rm db-schema [command]`.
 
 Any other database: run the image with `LIQUIBASE_COMMAND_URL=jdbc:postgresql://<host>:<port>/<db>`, `LIQUIBASE_COMMAND_USERNAME` and `LIQUIBASE_COMMAND_PASSWORD`.
 
